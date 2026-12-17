@@ -1,12 +1,12 @@
-﻿# Claude Code Tips & Tricks
+# Claude Code Tips & Tricks
 
-Practical shortcuts, configs, and workflows for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) â€” the CLI for Claude from Anthropic.
+Practical shortcuts, configs, and workflows for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) — the CLI for Claude from Anthropic.
 
-These aren't just documentation repackaged. They're patterns we've developed and refined through daily use â€” things that actually changed how we work.
+These aren't just documentation repackaged. They're patterns we've developed and refined through daily use — things that actually changed how we work.
 
 **Where tips come from:** not all of these started with us. We pick up ideas from other people's repos, posts, docs and talks, try them in our own daily work, and keep what holds up. By the time a tip lands here it has been changed to fit how we work, often a lot. When we know where an idea came from, we say so in the tip and list it under [Resources](#resources). If you spot your idea here without credit, open an issue and we'll add it.
 
-> **Contributions welcome** â€” open a PR to add your own tips.
+> **Contributions welcome** — open a PR to add your own tips.
 
 ---
 
@@ -76,7 +76,7 @@ Launch Claude Code in your project folder from anywhere in your terminal. When t
 
    If the file doesn't exist, say yes when prompted to create it.
 
-2. Add this function â€” **change the path** to your own project folder:
+2. Add this function — **change the path** to your own project folder:
 
    ```powershell
    function CC {
@@ -120,7 +120,7 @@ cc --resume                 # Resume last session
 cc --continue               # Continue last conversation
 ```
 
-All `claude` flags work â€” `cc` just forwards everything.
+All `claude` flags work — `cc` just forwards everything.
 
 **Why a dedicated folder?** Claude Code reads `CLAUDE.md` from the working directory for project-specific instructions. A consistent launch folder means your preferences, conventions, and context load every time.
 
@@ -128,10 +128,10 @@ All `claude` flags work â€” `cc` just forwards everything.
 
 ### 2. Custom Status Line
 
-Replace the default status line with one that shows your model, directory, context use, and rate-limit usage at a glance â€” with color-coded meters and reset countdowns.
+Replace the default status line with one that shows your model, directory, context use, and rate-limit usage at a glance — with color-coded meters and reset countdowns.
 
 ```
-Opus 5.5 | my-project | ctx â–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘â–‘â–‘â–‘ 147k/400k 37% | 5h â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘ 78% â†»2:15p | 7d â–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘â–‘â–‘â–‘ 42% â†»Mon 8a
+Opus 5.5 | my-project | ctx █▉░░░ 147k/400k 37% | 5h ███▉░ 78% ↻2:15p | 7d ██▏░░ 42% ↻Mon 8a
 ```
 
 **Context (`ctx`)** is measured against the **auto-compact window** (where Claude Code compacts), not the model's full window: on a 1M model that is 400k by default. The window comes from `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, else `autoCompactWindow` in your settings, else it is worked out from Claude Code's own `used_percentage`.
@@ -141,8 +141,8 @@ Filled cells take the usage color; empty cells are gray, and the last cell fills
 | Color | Usage |
 |---|---|
 | Green | Under 50% |
-| Yellow | 50â€“74% |
-| Red | 75â€“89% |
+| Yellow | 50–74% |
+| Red | 75–89% |
 | Bright red | 90%+ |
 
 **Setup (PowerShell / Windows):**
@@ -174,32 +174,32 @@ Filled cells take the usage color; empty cells are gray, and the last cell fills
 
 3. Restart Claude Code. The new status line appears at the bottom.
 
-> **Bash/Zsh port:** Not yet available â€” the same logic applies using `jq` for JSON parsing and standard ANSI escapes. PRs welcome!
+> **Bash/Zsh port:** Not yet available — the same logic applies using `jq` for JSON parsing and standard ANSI escapes. PRs welcome!
 
 ---
 
 ### 3. Workspace Folder Pattern
 
-Instead of scattering projects everywhere, create a single workspace folder that Claude always launches into. This becomes your hub â€” projects, logs, config, and context all live here.
+Instead of scattering projects everywhere, create a single workspace folder that Claude always launches into. This becomes your hub — projects, logs, config, and context all live here.
 
 **Recommended structure:**
 
 ```
 ~/claude-workspace/
-â”œâ”€â”€ CLAUDE.md           # Global instructions (loaded every session)
-â”œâ”€â”€ .claude/            # Claude-specific config
-â”œâ”€â”€ logs/
-â”‚   â””â”€â”€ journal.md      # Decision log â€” key choices, not every detail
-â”œâ”€â”€ screenshots/        # Visual documentation
-â”œâ”€â”€ project-a/          # Your projects as subdirectories
-â”‚   â””â”€â”€ CLAUDE.md       # Project-specific instructions (layered on top)
-â”œâ”€â”€ project-b/
-â”‚   â””â”€â”€ CLAUDE.md
-â””â”€â”€ docs/               # Shared references, conventions
+├── CLAUDE.md           # Global instructions (loaded every session)
+├── .claude/            # Claude-specific config
+├── logs/
+│   └── journal.md      # Decision log — key choices, not every detail
+├── screenshots/        # Visual documentation
+├── project-a/          # Your projects as subdirectories
+│   └── CLAUDE.md       # Project-specific instructions (layered on top)
+├── project-b/
+│   └── CLAUDE.md
+└── docs/               # Shared references, conventions
 ```
 
 **Why this works:**
-- Your root `CLAUDE.md` applies to everything â€” security policies, coding style, deployment conventions
+- Your root `CLAUDE.md` applies to everything — security policies, coding style, deployment conventions
 - Each project gets its own `CLAUDE.md` that layers on top with project-specific rules
 - The journal captures decisions you'd otherwise forget between sessions
 - Screenshots land in a known place instead of your desktop
@@ -226,9 +226,9 @@ Drop a `CLAUDE.md` in any project root. Claude reads it automatically at session
 
 **The hierarchy:** Claude reads `CLAUDE.md` files at multiple levels and merges them:
 
-1. `~/.claude/CLAUDE.md` â€” your personal global defaults
-2. Your workspace root `CLAUDE.md` â€” shared team conventions
-3. Subdirectory `CLAUDE.md` files â€” project-specific overrides
+1. `~/.claude/CLAUDE.md` — your personal global defaults
+2. Your workspace root `CLAUDE.md` — shared team conventions
+3. Subdirectory `CLAUDE.md` files — project-specific overrides
 
 Lower levels override higher ones. Use this to set broad rules at the top and get specific as you go deeper.
 
@@ -238,14 +238,14 @@ Lower levels override higher ones. Use this to set broad rules at the top and ge
 
 If you work with databases, APIs, servers, or anything with credentials, put a security policy in your `CLAUDE.md`. Claude follows it every session without you having to remind it.
 
-**Example â€” credential management:**
+**Example — credential management:**
 
 ```markdown
 ## Security Policy
 
 ### Rules
 1. NEVER include passwords, API keys, or tokens in commands or output
-2. ALWAYS use environment variables â€” `$env:PGPASSWORD`, not the actual value
+2. ALWAYS use environment variables — `$env:PGPASSWORD`, not the actual value
 3. ALWAYS redact credentials with `***` or `[REDACTED]` in examples
 4. NEVER echo, print, or display credential values
 
@@ -255,7 +255,7 @@ If you work with databases, APIs, servers, or anything with credentials, put a s
 - Store with `cmdkey` or your platform's secure storage
 ```
 
-**Why this matters:** Without this, Claude will sometimes put credentials in plain text in commands it shows you â€” especially database connection strings, API keys in curl commands, etc. One line in `CLAUDE.md` prevents it permanently.
+**Why this matters:** Without this, Claude will sometimes put credentials in plain text in commands it shows you — especially database connection strings, API keys in curl commands, etc. One line in `CLAUDE.md` prevents it permanently.
 
 ---
 
@@ -341,7 +341,7 @@ Claude Code has a built-in auto-memory feature that persists information across 
 
 ```markdown
 # feedback: no trailing summaries
-Don't summarize what you just did at the end of every response â€” I can read the diff.
+Don't summarize what you just did at the end of every response — I can read the diff.
 
 # feedback: delegate research
 Always look for opportunities to offload research and brainstorming to local
@@ -352,7 +352,7 @@ Merge freeze begins 2026-03-05 for mobile release cut. Flag any non-critical
 PR work scheduled after that date.
 ```
 
-**Pro tip:** Tell Claude to remember things as you go â€” "remember that I prefer single PRs for refactors" â€” and it saves a memory file automatically. Over time you build up a profile that makes every session start smarter.
+**Pro tip:** Tell Claude to remember things as you go — "remember that I prefer single PRs for refactors" — and it saves a memory file automatically. Over time you build up a profile that makes every session start smarter.
 
 ---
 
@@ -454,7 +454,7 @@ Mods are small plugins of function hooks that run inside Claude Code and put inf
 
 | Mod | What it shows | Where | Tokens? |
 | --- | --- | --- | --- |
-| `subagent-models` | Which model each subagent runs on, e.g. `agents: haiku-4-5 âœ“, sonnet-5-5` | Status line | No |
+| `subagent-models` | Which model each subagent runs on, e.g. `agents: haiku-4-5 ✓, sonnet-5-5` | Status line | No |
 | `session-recap` | 2-5 bullets on what the last prompt did, plus questions Claude is still waiting on | Band above prompt | One small Haiku call per prompt |
 | `run-breakdown` | After a long run: model and effort for the main session, each subagent, and Gemini/Ollama calls | Band above prompt | No |
 
@@ -499,7 +499,7 @@ Agents tend to over-build: extra abstractions, new dependencies for five lines, 
 
 The best code is the code never written. Before adding code, stop at the first rung that holds:
 
-1. **Needed at all?** Speculative need â†’ skip it and say so in one line.
+1. **Needed at all?** Speculative need → skip it and say so in one line.
 2. **Already in this codebase?** Reuse the existing helper/util/pattern. Grep before writing.
 3. **Stdlib does it?** Use it.
 4. **Native feature covers it?** HTML/CSS/HTMX over JS, DB constraint over app code.
@@ -912,7 +912,7 @@ No ffmpeg, Puppeteer, Playwright or Remotion. A small MP4 muxer in plain Node wr
 |---|---|
 | `claude` | Interactive mode |
 | `claude "prompt"` | Start with an initial prompt |
-| `claude -p "prompt"` | One-shot â€” runs and exits |
+| `claude -p "prompt"` | One-shot — runs and exits |
 | `claude -p "prompt" < file.txt` | One-shot with piped input |
 
 ---
@@ -921,44 +921,44 @@ No ffmpeg, Puppeteer, Playwright or Remotion. A small MP4 muxer in plain Node wr
 
 ```
 claude-code-tips/
-â”œâ”€â”€ README.md              # This file
-â”œâ”€â”€ scripts/
-â”‚   â”œâ”€â”€ statusline.ps1     # Custom status line script (PowerShell)
-â”‚   â””â”€â”€ token-usage-report.py  # Token burn report from transcripts (section 19)
-â”œâ”€â”€ skills/
-â”‚   â”œâ”€â”€ wrap/SKILL.md      # /wrap session checkpoint skill
-â”‚   â”œâ”€â”€ delegate/SKILL.md  # /delegate agent routing + management skill
-â”‚   â”œâ”€â”€ fable-setup/       # /fable-setup workspace skill + templates (section 22)
-â”‚   â”œâ”€â”€ product-video/     # /product-video skill: stage kit, render/encode/voice tools, example scene (section 23)
-â”‚   â””â”€â”€ tokenwatch/SKILL.md  # /tokenwatch token usage check (section 19)
-â”œâ”€â”€ templates/
-â”‚   â”œâ”€â”€ voice-guide.md     # Voice guide memory template (section 14)
-â”‚   â””â”€â”€ weekly-maintenance.md  # Weekly check-in items (section 20)
-â”œâ”€â”€ video/                 # Code-rendered video workflow (section 18)
-â”‚   â”œâ”€â”€ README.md
-â”‚   â”œâ”€â”€ scripts/           # stills, qa, determinism, beats, synth helpers
-â”‚   â””â”€â”€ templates/         # brief, style guide, shot list, critic prompt, checklist
-â””â”€â”€ LICENSE
+├── README.md              # This file
+├── scripts/
+│   ├── statusline.ps1     # Custom status line script (PowerShell)
+│   └── token-usage-report.py  # Token burn report from transcripts (section 19)
+├── skills/
+│   ├── wrap/SKILL.md      # /wrap session checkpoint skill
+│   ├── delegate/SKILL.md  # /delegate agent routing + management skill
+│   ├── fable-setup/       # /fable-setup workspace skill + templates (section 22)
+│   ├── product-video/     # /product-video skill: stage kit, render/encode/voice tools, example scene (section 23)
+│   └── tokenwatch/SKILL.md  # /tokenwatch token usage check (section 19)
+├── templates/
+│   ├── voice-guide.md     # Voice guide memory template (section 14)
+│   └── weekly-maintenance.md  # Weekly check-in items (section 20)
+├── video/                 # Code-rendered video workflow (section 18)
+│   ├── README.md
+│   ├── scripts/           # stills, qa, determinism, beats, synth helpers
+│   └── templates/         # brief, style guide, shot list, critic prompt, checklist
+└── LICENSE
 ```
 
 ---
 
 ## Resources
 
-- [Claude Code Docs](https://docs.anthropic.com/en/docs/claude-code) â€” Official documentation
-- [Claude Code GitHub](https://github.com/anthropics/claude-code) â€” Report issues, check releases
-- [claude-code-mods](https://github.com/loneherd/claude-code-mods) â€” The mods from section 12
-- [ponytail](https://github.com/DietrichGebert/ponytail) â€” Source of the ladder in section 13
-- [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) â€” Offline Kokoro TTS used for the narration in section 23
-- [@suraj_sharma14 on X](https://x.com/suraj_sharma14/status/2120630145505738815) â€” Source of the Fable setup list in section 21
-- [Sub-agents docs](https://docs.anthropic.com/en/docs/claude-code/sub-agents) â€” `.claude/agents/` files and the `model:` field (sections 21-22)
+- [Claude Code Docs](https://docs.anthropic.com/en/docs/claude-code) — Official documentation
+- [Claude Code GitHub](https://github.com/anthropics/claude-code) — Report issues, check releases
+- [claude-code-mods](https://github.com/loneherd/claude-code-mods) — The mods from section 12
+- [ponytail](https://github.com/DietrichGebert/ponytail) — Source of the ladder in section 13
+- [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) — Offline Kokoro TTS used for the narration in section 23
+- [@suraj_sharma14 on X](https://x.com/suraj_sharma14/status/2120630145505738815) — Source of the Fable setup list in section 21
+- [Sub-agents docs](https://docs.anthropic.com/en/docs/claude-code/sub-agents) — `.claude/agents/` files and the `model:` field (sections 21-22)
 
 
 ---
 
 ## Contributing
 
-Found a tip that saves you time? Open a PR. Keep it practical â€” show the problem, then the solution.
+Found a tip that saves you time? Open a PR. Keep it practical — show the problem, then the solution.
 
 ## License
 
