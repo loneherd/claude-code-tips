@@ -30,7 +30,8 @@ function UsageColor([double]$p) {
 function Bar([double]$p) {
   $filled = [math]::Min(10, [math]::Max(0, [math]::Round($p / 10)))
   if ($p -gt 0 -and $filled -eq 0) { $filled = 1 }
-  (Paint (UsageColor $p) ([string][char]0x2588 * $filled)) + (Paint '90' ([string][char]0x2591 * (10 - $filled)))
+  # Lower half block: a thin continuous bar; empty cells use the same glyph in gray.
+  (Paint (UsageColor $p) ([string][char]0x2584 * $filled)) + (Paint '90' ([string][char]0x2584 * (10 - $filled)))
 }
 
 function ResetLabel([double]$epoch) {
