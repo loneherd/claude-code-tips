@@ -136,7 +136,7 @@ Opus 5.5 | my-project | ctx â–ˆâ–ˆâ–ˆâ–ˆâ–‘â–‘â–‘
 
 **Context (`ctx`)** is measured against the **auto-compact window** (where Claude Code compacts), not the model's full window: on a 1M model that is 400k by default. The window comes from `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, else `autoCompactWindow` in your settings, else it is worked out from Claude Code's own `used_percentage`.
 
-Filled cells take the usage color; empty cells are the same thin block in gray, so low usage still shows.
+Filled cells take the usage color; empty cells are gray, and the last cell fills in eighths, so low usage still shows.
 
 | Color | Usage |
 |---|---|

@@ -25,13 +25,17 @@ function UsageColor([double]$p) {
   else { '32' }
 }
 
-# 10-cell bar: filled cells in the usage color, empty cells dim gray, so the level is
-# visible at any percentage. Any usage above 0 shows at least one cell.
+# Bar: filled part in the usage color, empty cells dim gray, so the level is visible at any
+# percentage. Any usage above 0 shows at least a sliver.
 function Bar([double]$p) {
-  $filled = [math]::Min(10, [math]::Max(0, [math]::Round($p / 10)))
-  if ($p -gt 0 -and $filled -eq 0) { $filled = 1 }
-  # Lower half block: a thin continuous bar; empty cells use the same glyph in gray.
-  (Paint (UsageColor $p) ([string][char]0x2584 * $filled)) + (Paint '90' ([string][char]0x2584 * (10 - $filled)))
+  # 5 cells wide, 1/8-cell resolution: full blocks, then one partial block (left eighths).
+  $eighths = [math]::Min(40, [math]::Max(0, [math]::Round($p * 40 / 100)))
+  if ($p -gt 0 -and $eighths -eq 0) { $eighths = 1 }
+  $full = [math]::Floor($eighths / 8); $rem = $eighths % 8
+  $fill = [string][char]0x2588 * $full
+  if ($rem) { $fill += [string][char](0x2590 - $rem) }   # U+258F (1/8) .. U+2589 (7/8)
+  $empty = 5 - $full - [int][bool]$rem
+  (Paint (UsageColor $p) $fill) + (Paint '90' ([string][char]0x2591 * $empty))
 }
 
 function ResetLabel([double]$epoch) {
