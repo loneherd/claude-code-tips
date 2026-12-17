@@ -128,11 +128,15 @@ All `claude` flags work — `cc` just forwards everything.
 
 ### 2. Custom Status Line
 
-Replace the default status line with one that shows your model, directory, and rate-limit usage at a glance — with color-coded meters and reset countdowns.
+Replace the default status line with one that shows your model, directory, context use, and rate-limit usage at a glance — with color-coded meters and reset countdowns.
 
 ```
-Claude Opus 4.6 | my-project | 5h ████░ 78% ↻2:15p | 7d ██░░░ 42% ↻Mon 8a
+Opus 5.5 | my-project | ctx ████░░░░░░ 147k/400k 37% | 5h ████████░░ 78% ↻2:15p | 7d ████░░░░░░ 42% ↻Mon 8a
 ```
+
+**Context (`ctx`)** is measured against the **auto-compact window** (where Claude Code compacts), not the model's full window: on a 1M model that is 400k by default. The window comes from `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, else `autoCompactWindow` in your settings, else it is worked out from Claude Code's own `used_percentage`.
+
+Filled cells take the usage color; empty cells are gray, so low usage still shows.
 
 | Color | Usage |
 |---|---|
@@ -161,12 +165,12 @@ Claude Opus 4.6 | my-project | 5h ████░ 78% ↻2:15p | 7d ██░░
    {
      "statusLine": {
        "type": "command",
-       "command": "pwsh -NoProfile -File \"C:/Users/YourName/.claude/statusline.ps1\""
+       "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/YourName/.claude/statusline.ps1\""
      }
    }
    ```
 
-   Replace `YourName` with your Windows username.
+   Replace `YourName` with your Windows username. Works in Windows PowerShell 5.1 and PowerShell 7 (`pwsh`).
 
 3. Restart Claude Code. The new status line appears at the bottom.
 

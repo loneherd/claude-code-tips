@@ -1,20 +1,19 @@
-# Claude Code custom status line (PowerShell)
-# Shows: model | directory | 5-hour usage | 7-day usage | spend limit
-# Color-coded: green < 50%, yellow 50-74%, red 75-89%, bright red 90%+
+﻿# Claude Code custom status line (PowerShell)
+# Shows: model | directory | context window | 5-hour usage | 7-day usage | spend limit
+# Color-coded bars: green < 50%, yellow 50-74%, red 75-89%, bright red 90%+ (empty cells gray)
 #
 # Install:
 #   1. Copy this file to ~/.claude/statusline.ps1
 #   2. Add to ~/.claude/settings.json:
 #      "statusLine": {
 #        "type": "command",
-#        "command": "pwsh -NoProfile -File \"C:/Users/YourName/.claude/statusline.ps1\""
+#        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/YourName/.claude/statusline.ps1\""
 #      }
 
 $ErrorActionPreference = 'SilentlyContinue'
 $raw = [Console]::In.ReadToEnd()
 if ([string]::IsNullOrWhiteSpace($raw)) { exit 0 }
 try { $d = $raw | ConvertFrom-Json } catch { exit 0 }
-
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 $e = [char]27
 function Paint([string]$code, [string]$text) { "$e[${code}m$text$e[0m" }
@@ -26,9 +25,12 @@ function UsageColor([double]$p) {
   else { '32' }
 }
 
+# 10-cell bar: filled cells in the usage color, empty cells dim gray, so the level is
+# visible at any percentage. Any usage above 0 shows at least one cell.
 function Bar([double]$p) {
-  $filled = [math]::Min(5, [math]::Max(0, [math]::Round($p / 20)))
-  ([string][char]0x2588 * $filled) + ([string][char]0x2591 * (5 - $filled))
+  $filled = [math]::Min(10, [math]::Max(0, [math]::Round($p / 10)))
+  if ($p -gt 0 -and $filled -eq 0) { $filled = 1 }
+  (Paint (UsageColor $p) ([string][char]0x2588 * $filled)) + (Paint '90' ([string][char]0x2591 * (10 - $filled)))
 }
 
 function ResetLabel([double]$epoch) {
@@ -44,9 +46,10 @@ function ResetLabel([double]$epoch) {
 function Window([string]$label, $w) {
   if ($null -eq $w) { return $null }
   $p = [double]$w.used_percentage
-  $txt = "$label $(Bar $p) $([math]::Round($p))%"
-  if ($w.resets_at) { $txt += " " + [char]0x21BB + (ResetLabel $w.resets_at) }
-  Paint (UsageColor $p) $txt
+  $c = UsageColor $p
+  $txt = (Paint $c $label) + ' ' + (Bar $p) + ' ' + (Paint $c "$([math]::Round($p))%")
+  if ($w.resets_at) { $txt += ' ' + (Paint '90' ([string][char]0x21BB + (ResetLabel $w.resets_at))) }
+  $txt
 }
 
 $parts = @()
@@ -56,6 +59,62 @@ if ($d.model.display_name) { $parts += Paint '36' $d.model.display_name }
 if ($d.workspace.current_dir) {
   $dir = Split-Path -Leaf $d.workspace.current_dir
   if ($dir) { $parts += Paint '34' $dir }
+}
+
+function Tokens([double]$n) {
+  if ($n -ge 1000000) { return "$([math]::Round($n / 1000000, 1))M" -replace '\.0M$', 'M' }
+  if ($n -ge 1000)    { return "$([math]::Round($n / 1000))k" }
+  return "$([math]::Round($n))"
+}
+
+function Parse-Size($v) {
+  if ($null -eq $v -or "$v" -eq '' -or "$v" -eq 'auto') { return $null }
+  if ("$v" -match '^\s*([\d.]+)\s*([kKmM]?)\s*$') {
+    $n = [double]$Matches[1]
+    switch ($Matches[2].ToLower()) { 'k' { $n *= 1000 } 'm' { $n *= 1000000 } }
+    return $n
+  }
+  return $null
+}
+
+# Context: measured against the AUTO-COMPACT window (where compaction happens), not the
+# model's full window. Claude Code's used_percentage already uses that window (v2.1.336+),
+# but the payload does not state the window size, so it is resolved here:
+#   1. CLAUDE_CODE_AUTO_COMPACT_WINDOW env var (highest precedence in Claude Code)
+#   2. autoCompactWindow in project local / project / user settings
+#   3. derived from total_input_tokens / used_percentage, snapped to a standard size
+#   4. before the first response: 400k on native 1M models (Claude Code's "auto"), else the window
+$cw = $d.context_window
+if ($cw -and $cw.context_window_size) {
+  $full = [double]$cw.context_window_size
+  $used = [double]$cw.total_input_tokens
+  if (-not $used -and $cw.current_usage) {
+    $u = $cw.current_usage
+    $used = [double]$u.input_tokens + [double]$u.cache_creation_input_tokens + [double]$u.cache_read_input_tokens
+  }
+
+  $limit = Parse-Size $env:CLAUDE_CODE_AUTO_COMPACT_WINDOW
+  if (-not $limit) {
+    $dir = $d.workspace.project_dir; if (-not $dir) { $dir = $d.cwd }
+    foreach ($f in @("$dir/.claude/settings.local.json", "$dir/.claude/settings.json", "$HOME/.claude/settings.json")) {
+      if (Test-Path -LiteralPath $f) {
+        $v = Parse-Size ((Get-Content -Raw -LiteralPath $f | ConvertFrom-Json).autoCompactWindow)
+        if ($v) { $limit = $v; break }
+      }
+    }
+  }
+  $pct = $cw.used_percentage
+  if (-not $limit -and $pct -gt 0 -and $used -gt 0) {
+    $est = $used * 100 / [double]$pct
+    $limit = [math]::Round($est / 10000) * 10000
+    foreach ($s in 200000, 400000, 500000, 1000000) { if ([math]::Abs($est - $s) / $s -le 0.06) { $limit = $s; break } }
+  }
+  if (-not $limit) { $limit = if ($full -ge 1000000) { 400000 } else { $full } }
+  if ($limit -gt $full) { $limit = $full }
+
+  $p = if ($pct -ne $null -and -not $env:CLAUDE_CODE_AUTO_COMPACT_WINDOW) { [double]$pct } else { 100 * $used / $limit }
+  $c = UsageColor $p
+  $parts += (Paint $c 'ctx') + ' ' + (Bar $p) + ' ' + (Paint $c "$(Tokens $used)/$(Tokens $limit) $([math]::Round($p))%")
 }
 
 $rl = $d.rate_limits
